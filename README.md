@@ -8,15 +8,16 @@ Chatbot Discord sử dụng Python, `discord.py` và SDK mới `google-genai`, �
   - Ở kênh thường: chỉ phản hồi khi tin nhắn mention trực tiếp `@MQAI` hoặc bắt đầu bằng `MQAI` (không phân biệt hoa/thường, hỗ trợ dấu cách, dấu phẩy, dấu hai chấm như `mqai ...`, `MQAI: ...`, `MQAI, ...`).
   - Ở **channel AI**: trả lời trực tiếp mọi tin nhắn của người dùng mà không cần prefix `mqai` (lệnh bắt đầu bằng `!!` sẽ không kích hoạt Gemini).
   - Bỏ qua tin nhắn từ bot khác và chính bot.
-- **Lệnh quản lý channel AI (prefix `!!`):**
+- **Lệnh prefix (`!!`):**
   - `!!add <channel_id>` hoặc `!!add <#channel_id>` để thêm channel AI (yêu cầu quyền **Manage Channels**).
   - `!!remove <channel_id>` hoặc `!!remove <#channel_id>` để xóa channel AI (yêu cầu quyền **Manage Channels**).
+  - `!!reset` *(alias: `!!clearctx`)* để xóa ngữ cảnh trò chuyện gần đây của bạn trong kênh hiện tại.
   - Dữ liệu server và channel được lưu tự động trong file `ai_channels.json`.
 - **Tối ưu token:**
-  - Mặc định dùng model `gemini-2.5-flash` (có thể đổi trong `.env`).
+  - Mặc định dùng model `gemini-3.5-flash-lite` (có thể đổi trong `.env`).
   - Giới hạn `max_output_tokens` (mặc định `250`) và `MAX_INPUT_CHARS` (mặc định `500`).
-  - Tắt thinking budget mặc định của `gemini-2.5-flash` để toàn bộ token đầu ra dành cho câu trả lời.
-  - Stateless (không lưu lịch sử hội thoại).
+  - Tắt thinking budget mặc định của `gemini-3.5-flash-lite` để toàn bộ token đầu ra dành cho câu trả lời.
+  - Lưu ngữ cảnh hội thoại ngắn hạn theo từng người dùng trong mỗi kênh (mặc định tối đa `3` lượt, tự hết hạn sau `600` giây, mỗi lượt nén tối đa `300` ký tự); có thể xóa thủ công bằng `!!reset` hoặc `!!clearctx`.
   - `system_instruction` yêu cầu trả lời ngắn gọn bằng tiếng Việt (khoảng 3–4 câu).
 - **Truy cập dữ liệu & quản lý server bằng AI (Function Calling):**
   - Đọc dữ liệu thật của server: số lượng thành viên (tổng, người dùng thật, bot), danh sách kênh, vai trò (roles), tìm kiếm thành viên, đọc permission của role.
@@ -88,9 +89,12 @@ python bot.py
 | --- | --- | --- |
 | `DISCORD_TOKEN` | *(bắt buộc)* | Token của Discord bot |
 | `GEMINI_API_KEY` | *(bắt buộc)* | API key từ Google AI Studio |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Tên model Gemini sử dụng |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Tên model Gemini sử dụng |
 | `MAX_OUTPUT_TOKENS` | `250` | Số token đầu ra tối đa mỗi câu trả lời |
 | `MAX_INPUT_CHARS` | `500` | Số ký tự đầu vào tối đa gửi lên Gemini |
+| `MAX_CONTEXT_TURNS` | `3` | Số lượt hội thoại gần nhất được lưu cho mỗi người dùng trong mỗi kênh |
+| `CONTEXT_TTL_SECONDS` | `600` | Thời gian hết hạn của ngữ cảnh hội thoại (giây) |
+| `CONTEXT_ENTRY_MAX_CHARS` | `300` | Số ký tự tối đa cho mỗi lượt được nén và lưu trong ngữ cảnh |
 
 ## Cách dùng thử trên Discord
 
@@ -102,12 +106,15 @@ python bot.py
 - `MQAI` *(bot sẽ nhắc bạn nhập câu hỏi)*
 - `mqaibot hello` hoặc `chào mqai` *(bot sẽ bỏ qua)*
 
-### 2. Chế độ Channel AI (lệnh prefix `!!`)
+### 2. Chế độ Channel AI & quản lý ngữ cảnh (lệnh prefix `!!`)
 Yêu cầu quyền **Manage Channels**:
 - `!!add 123456789012345678`
 - `!!add #ten-channel` *(hoặc `!!add <#123456789012345678>`)*
 - `!!remove 123456789012345678`
 - `!!remove #ten-channel` *(hoặc `!!remove <#123456789012345678>`)*
+
+Lệnh quản lý ngữ cảnh (mọi thành viên đều dùng được):
+- `!!reset` *(hoặc `!!clearctx`)* — xóa ngữ cảnh trò chuyện gần đây của bạn trong kênh hiện tại.
 
 Sau khi thêm, bạn có thể nhắn trực tiếp trong channel đó mà không cần gõ `mqai`. Dữ liệu được lưu vào `ai_channels.json` theo dạng:
 
