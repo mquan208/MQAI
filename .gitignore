@@ -1,0 +1,21 @@
+# Environment variables / secrets
+.env
+
+# Runtime data
+ai_channels.json
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
