@@ -2582,6 +2582,44 @@ def register_commands(bot: MQAIBot) -> None:
         else:
             await bot.safe_reply(ctx.message, "Hiện chưa có ngữ cảnh nào được lưu cho bạn trong kênh này.")
 
+    @bot.command(name="help")
+    async def help_command(ctx: commands.Context) -> None:
+        ttl_seconds = bot.config.context_ttl_seconds
+        if ttl_seconds % 60 == 0:
+            ttl_text = f"{ttl_seconds // 60} phút"
+        else:
+            ttl_text = f"{ttl_seconds} giây"
+
+        help_text = (
+            "**Hướng dẫn sử dụng MQAI**\n"
+            "\n"
+            "**1. Trò chuyện với AI**\n"
+            "- Ở kênh thường: mention `@MQAI <câu hỏi>` hoặc bắt đầu bằng `MQAI <câu hỏi>` "
+            "(không phân biệt hoa/thường, hỗ trợ dấu `,` hoặc `:`).\n"
+            "- Ở **channel AI**: nhắn trực tiếp không cần prefix `MQAI` "
+            f"(lệnh bắt đầu bằng `{COMMAND_PREFIX}` sẽ không gọi AI).\n"
+            f"- Bot lưu tối đa **{bot.config.max_context_turns} lượt** ngữ cảnh gần nhất "
+            f"của bạn trong mỗi kênh (tự hết hạn sau **{ttl_text}**).\n"
+            "\n"
+            f"**2. Lệnh prefix (`{COMMAND_PREFIX}`)**\n"
+            f"- `{COMMAND_PREFIX}help` — Xem hướng dẫn sử dụng này.\n"
+            f"- `{COMMAND_PREFIX}reset` *(hoặc `{COMMAND_PREFIX}clearctx`)* — "
+            "Xóa ngữ cảnh trò chuyện gần đây của bạn trong kênh hiện tại.\n"
+            f"- `{COMMAND_PREFIX}add <#channel | channel_id>` — "
+            "Thêm channel AI *(cần quyền **Manage Channels**)*.\n"
+            f"- `{COMMAND_PREFIX}remove <#channel | channel_id>` — "
+            "Xóa channel AI *(cần quyền **Manage Channels**)*.\n"
+            "\n"
+            "**3. Tra cứu & quản lý server bằng ngôn ngữ tự nhiên**\n"
+            "- **Tra cứu:** xem thông tin server, liệt kê kênh/role, tìm thành viên, xem permission của role.\n"
+            "- **Moderation:** kick, ban (kèm tùy chọn xóa tin nhắn 0–7 ngày), "
+            "timeout (1 phút – 28 ngày, hoặc gỡ timeout), xóa tin nhắn gần nhất (1–100 tin).\n"
+            "- **Role & Channel:** thêm/gỡ role, sửa permission/thứ hạng role, tạo/sửa/xóa channel "
+            "(text, voice, category; slowmode, NSFW, ẩn/hiện kênh).\n"
+            "- Mọi thao tác quản lý đều kiểm tra quyền của bạn, quyền bot và thứ bậc role trước khi thực thi."
+        )
+        await bot.safe_reply(ctx.message, help_text)
+
 
 # ---------------------------------------------------------------------------
 # Entrypoint
