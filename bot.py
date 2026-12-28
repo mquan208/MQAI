@@ -155,7 +155,7 @@ def load_config() -> Config:
 
     discord_token = os.getenv("DISCORD_TOKEN", "").strip()
     gemini_api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    gemini_model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+    gemini_model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
     max_output_tokens = _parse_positive_int("MAX_OUTPUT_TOKENS", 250)
     max_input_chars = _parse_positive_int("MAX_INPUT_CHARS", 500)
     max_context_turns = _parse_positive_int("MAX_CONTEXT_TURNS", 3)
@@ -1072,10 +1072,10 @@ def build_generate_config(
         "system_instruction": SYSTEM_INSTRUCTION,
         "max_output_tokens": max_output_tokens,
     }
-    # gemini-2.5-flash enables thinking by default, which can consume
+    # gemini-3.5-flash-lite enables thinking by default, which can consume
     # max_output_tokens and cause empty or truncated replies. Disable thinking
     # budget on 2.5 Flash so all tokens go to the visible concise answer.
-    if model.lower().startswith("gemini-2.5-flash"):
+    if model.lower().startswith("gemini-3.5-flash-lite"):
         kwargs["thinking_config"] = types.ThinkingConfig(thinking_budget=0)
     if include_server_tools:
         kwargs["tools"] = build_server_tools()
