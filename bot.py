@@ -1072,11 +1072,17 @@ def build_generate_config(
         "system_instruction": SYSTEM_INSTRUCTION,
         "max_output_tokens": max_output_tokens,
     }
-    # gemini-3.5-flash-lite enables thinking by default, which can consume
-    # max_output_tokens and cause empty or truncated replies. Disable thinking
-    # budget on 2.5 Flash so all tokens go to the visible concise answer.
-    if model.lower().startswith("gemini-3.5-flash-lite"):
+    normalized_model = model.lower()
+    if normalized_model.startswith("gemini-2.5-flash"):
+        # Gemini 2.5 Flash enables thinking by default, which can consume
+        # max_output_tokens and cause empty or truncated replies.
         kwargs["thinking_config"] = types.ThinkingConfig(thinking_budget=0)
+    elif normalized_model.startswith("gemini-3.5-flash-lite") and hasattr(types, "ThinkingLevel"):
+        # gemini-3.5-flash-lite rejects thinking_budget=0 with 400 INVALID_ARGUMENT.
+        # Use thinking_level=MINIMAL (its lowest/default level) instead.
+        kwargs["thinking_config"] = types.ThinkingConfig(
+            thinking_level=types.ThinkingLevel.MINIMAL
+        )
     if include_server_tools:
         kwargs["tools"] = build_server_tools()
         kwargs["automatic_function_calling"] = types.AutomaticFunctionCallingConfig(disable=True)
