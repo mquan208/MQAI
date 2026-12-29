@@ -2310,7 +2310,7 @@ class MQAIBot(commands.Bot):
             )
         return {"ok": False, "error": "unknown_tool", "message": f"Tool '{name}' không tồn tại."}
 
-    async def ask_gemini(self, prompt: str, message: discord.Message | None = None) -> str:
+    async def ask_gemini(self, prompt: str, message: discord.Message | None = None) -> str | None:
         use_tools = message is not None and message.guild is not None
         active_config = self.guild_generate_config if use_tools else self.generate_config
         if use_tools and isinstance(message.author, discord.Member):
@@ -2354,9 +2354,16 @@ class MQAIBot(commands.Bot):
 
                 response_parts: list[types.Part] = []
                 denied_messages: list[str] = []
+                silent_purge_succeeded = False
                 for fc in function_calls:
                     fc_args = dict(fc.args) if fc.args else {}
                     tool_result = await self.execute_server_tool(fc.name, fc_args, message)
+                    if (
+                        len(function_calls) == 1
+                        and fc.name == "purge_messages"
+                        and tool_result.get("ok")
+                    ):
+                        silent_purge_succeeded = True
                     if not tool_result.get("ok") and tool_result.get("error") in ACTOR_DENIAL_ERRORS:
                         denied_messages.append(
                             str(tool_result.get("message", "Bạn không đủ quyền để thực hiện hành động này."))
@@ -2368,6 +2375,8 @@ class MQAIBot(commands.Bot):
                             id=fc.id,
                         )
                     )
+                if silent_purge_succeeded:
+                    return None
                 if denied_messages and len(denied_messages) == len(function_calls):
                     unique_msgs = list(dict.fromkeys(denied_messages))
                     denial_reply = "Từ chối thực hiện: " + " ".join(unique_msgs)
@@ -2468,6 +2477,8 @@ class MQAIBot(commands.Bot):
         async with message.channel.typing():
             reply_text = await self.ask_gemini(prompt, message=message)
 
+        if reply_text is None:
+            return
         await self.safe_reply(message, reply_text)
 
 

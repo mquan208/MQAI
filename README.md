@@ -16,12 +16,12 @@ Chatbot Discord sử dụng Python, `discord.py` và SDK mới `google-genai`, �
 - **Tối ưu token:**
   - Mặc định dùng model `gemini-3.5-flash-lite` (có thể đổi trong `.env`).
   - Giới hạn `max_output_tokens` (mặc định `250`) và `MAX_INPUT_CHARS` (mặc định `500`).
-  - Tắt thinking budget mặc định của `gemini-3.5-flash-lite` để toàn bộ token đầu ra dành cho câu trả lời.
+  - Dùng `thinking_level=MINIMAL` cho `gemini-3.5-flash-lite` (và `thinking_budget=0` nếu chuyển về `gemini-2.5-flash`) để tiết kiệm token và phản hồi nhanh.
   - Lưu ngữ cảnh hội thoại ngắn hạn theo từng người dùng trong mỗi kênh (mặc định tối đa `3` lượt, tự hết hạn sau `600` giây, mỗi lượt nén tối đa `300` ký tự); có thể xóa thủ công bằng `!!reset` hoặc `!!clearctx`.
   - `system_instruction` yêu cầu trả lời ngắn gọn bằng tiếng Việt (khoảng 3–4 câu).
 - **Truy cập dữ liệu & quản lý server bằng AI (Function Calling):**
   - Đọc dữ liệu thật của server: số lượng thành viên (tổng, người dùng thật, bot), danh sách kênh, vai trò (roles), tìm kiếm thành viên, đọc permission của role.
-  - Quản lý thành viên qua ngôn ngữ tự nhiên: **kick**, **ban** (kèm tùy chọn xóa tin nhắn 0–7 ngày), **timeout** (1 phút – 28 ngày, hoặc `0` để gỡ timeout), **xóa N tin nhắn gần nhất** (1–100 tin, loại trừ tin nhắn ra lệnh khi ở cùng kênh).
+  - Quản lý thành viên qua ngôn ngữ tự nhiên: **kick**, **ban** (kèm tùy chọn xóa tin nhắn 0–7 ngày), **timeout** (1 phút – 28 ngày, hoặc `0` để gỡ timeout), **xóa N tin nhắn gần nhất** (1–100 tin; khi ở cùng kênh sẽ xóa kèm tin nhắn ra lệnh và hoạt động **im lặng / silent purge** — không gửi phản hồi xác nhận sau khi xóa thành công, chỉ báo lỗi nếu thiếu quyền hoặc thất bại).
   - Quản lý role & channel qua ngôn ngữ tự nhiên: **thêm/gỡ role cho người dùng**, **đọc và chỉnh sửa permission của role**, **thay đổi thứ hạng (position) của role**, **tạo, chỉnh sửa (tên, slowmode, NSFW, hiển thị/ẩn kênh theo role/thành viên) và xóa channel** (`text`, `voice`, `category`; tự dọn `ai_channels.json` nếu xóa channel AI).
   - Kiểm tra chặt chẽ quyền của người gọi ngay trước khi thực thi mọi lệnh moderator (cả qua ngữ cảnh gửi AI lẫn kiểm tra cứng trong `execute_server_tool`, từ chối ngay kèm lý do nếu thiếu quyền hoặc role quá thấp), kiểm tra quyền bot, thứ bậc role (role hierarchy), chống leo thang quyền khi sửa permission role, chống tự kick/ban/timeout bản thân, bot và chủ server, đồng thời ghi lý do vào Audit Log.
 - **Trải nghiệm & xử lý lỗi:** Hiển thị `typing()`, reply trực tiếp vào tin nhắn người dùng, tự cắt ngắn nếu vượt quá 2000 ký tự, bắt lỗi API/mạng/quota/key sai/timeout an toàn và log ra terminal.
